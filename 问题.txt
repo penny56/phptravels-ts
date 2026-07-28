@@ -1,0 +1,7 @@
+1 如何解决 register 时，例如 Security Check: What is 17 - 16 这种防止 robot 问题\
+
+2 手动 register 之后，在login时，需要向注册的 email 发确认信
+
+3 一些共用信息：
+  admin@phptravels.com / demoadmin | user@phptravels.com/demouser
+  penny56@163.com/penny5656 (无法接受确认邮件，在 register 之后，进入 admin 账号，手动 active，但是email verified无法修改，所以还是无法登录。)
