@@ -87,7 +87,7 @@ test.describe('PHPTravel login', () => {
             const validity = await loginPage.emailInput.evaluate(
                 (input: HTMLInputElement) => ({
                     valid: input.validity.valid,
-                    typeMismatch: input.validity.typeMismatch
+                    typeMismatch: input.validity.typeMismatch  // 这里写死了只是因为这一个原因，就是填写格式错误
                 })
             );
 
