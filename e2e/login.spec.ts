@@ -75,6 +75,7 @@ test.describe('PHPTravel login', () => {
 
     /**
      * Frontend 在HTML5前端拦截的错误 email 格式
+     * 期望浏览器执行 HTML5 原生 Email 格式校验。
      */
     for (const tc of frontendValidationCases) {
         test(tc.desc, async ({ page }) => {
@@ -83,11 +84,14 @@ test.describe('PHPTravel login', () => {
             // 1. 使用 data.email 登录
             await loginPage.submitLogin(tc.email, password);
 
-            // 2. 
+            // 2. 调用浏览器原生 Constraint Validation API，
+            // 获取 Email 输入框的校验状态，这里只读取本用例关心的两个字段：
+            // - valid         : 输入框是否通过校验
+            // - typeMismatch  : 是否因为 Email 格式错误导致校验失败
             const validity = await loginPage.emailInput.evaluate(
                 (input: HTMLInputElement) => ({
                     valid: input.validity.valid,
-                    typeMismatch: input.validity.typeMismatch  // 这里写死了只是因为这一个原因，就是填写格式错误
+                    typeMismatch: input.validity.typeMismatch
                 })
             );
 
