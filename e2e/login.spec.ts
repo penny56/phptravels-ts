@@ -25,7 +25,7 @@ test.describe('PHPTravel login', () => {
     });
 
     test.afterEach(async ({ page }) => {
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(5000);
     });
 
     test('1) Login successfully: login with valid user/password', async({ page }) => {

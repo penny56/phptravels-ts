@@ -9,6 +9,10 @@ export class StaysPage {
     readonly destinationPanel: Locator;
     readonly destinationSearchInput: Locator;
 
+    // Date
+    readonly checkInInput: Locator;
+    readonly checkOutInput: Locator;
+
     // Nationality
     readonly nationalityTrigger: Locator;
     readonly nationalityPanel: Locator;
@@ -24,6 +28,10 @@ export class StaysPage {
         this.destinationTrigger = page.locator('#st_dest_trigger');
         this.destinationPanel = page.locator('#st_dest_panel');
         this.destinationSearchInput = page.locator('#st_dest_q');
+
+        // Date
+        this.checkInInput = page.locator('input[name="checkin_date"]');
+        this.checkOutInput = page.locator('input[name="checkout_date"]');
 
         // Nationality
         this.nationalityTrigger = page.locator('#st_nat_trigger');
@@ -49,23 +57,55 @@ export class StaysPage {
     async selectDestination(destination: string) {
         // 1. 打开 destination 下拉列表
         await this.destinationTrigger.click();
-
         // 2. 等待搜索框出现
         await expect(this.destinationSearchInput).toBeVisible();
-
         // 3. 输入国家
         await this.destinationSearchInput.fill(destination);
-
         // 4. 点击国家
         await this.destinationPanel.getByText(destination).first().click();
-
         // 5. 验证
         await expect(this.destinationTrigger).toContainText(destination);
     }
 
-    async selectDate(checkIn: Date, checkOut: Date) {
-
+    /**
+     * 辅助方法：从 "Aug 12, 2026" 中提取出数字字符串 "12"
+     */
+    private getDayFromDateString(dateStr: string): string {
+        return dateStr.split(',')[0]?.trim().split(' ')[1] ?? '';
     }
+
+    /**
+     * 选择入住与离店日期
+     * @param checkinDate 入住日期文本，如 "Aug 15, 2026"
+     * @param checkoutDate 离店日期文本，如 "Aug 18, 2026"
+     */
+    async selectBookDate(checkInDate: string, checkOutDate: string) {
+        
+        const checkInDay = this.getDayFromDateString(checkInDate);
+        const checkOutDay = this.getDayFromDateString(checkOutDate);
+        
+        // 1. 点击 Check-in 输入框唤起日历面板
+        await this.checkInInput.click();
+
+        // 【核心防御】定义一个只锁定当前“视觉可见”的日历表格容器
+        const activeTable = this.page.getByRole('table').filter({ visible: true });
+
+        // 2. 定位 check-in 并执行点击
+        const checkInCell = activeTable.getByText(checkInDay, { exact: true }).first();
+        await checkInCell.click();
+
+        // 此时点击完 Check-in，平台会自动将面板无缝切换为 Check-out 状态。
+
+        // 3. 等待 check-out 的数字准备就绪
+        const checkOutCell = activeTable.getByText(checkOutDay, { exact: true }).first();        
+
+        // 4. 确保 check-out 可见，并点击 check-out
+        await checkOutCell.waitFor({ state: 'visible' });
+
+        // 5. 使用 force: true 越过动画遮罩层，直接触发离店日期的点击事件
+        await checkOutCell.click({ force: true });
+    }
+
     /*
     async selectGuests(guest: GuestInfo) {
 
@@ -74,16 +114,12 @@ export class StaysPage {
     async selectNationality(country: string) {
         // 1. 打开 nationality 下拉列表
         await this.nationalityTrigger.click();
-
         // 2. 等待搜索框出现
         await expect(this.nationalitySearchInput).toBeVisible();
-
         // 3. 输入国家
         await this.nationalitySearchInput.fill(country);
-
         // 4. 点击国家
         await this.nationalityPanel.getByText(country, { exact: true }).click();
-
         // 5. 验证
         await expect(this.nationalityTrigger).toContainText(country);
     }
