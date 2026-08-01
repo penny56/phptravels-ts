@@ -1,5 +1,6 @@
 // pages/stays.page.ts
-import { expect, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { getDayFromDateString } from '../utils/string.js';
 
 export class StaysPage {
     readonly page: Page;
@@ -20,6 +21,7 @@ export class StaysPage {
 
     // others
     readonly acceptWarningButton: Locator;
+    readonly searchButton: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -39,7 +41,8 @@ export class StaysPage {
         this.nationalitySearchInput = page.locator('#st_nat_q');
 
         // others
-        this.acceptWarningButton = page.getByRole('button', { name: 'I Understand & Continue' })
+        this.acceptWarningButton = page.getByRole('button', { name: 'I Understand & Continue' });
+        this.searchButton = page.getByRole('button', { name: 'Search Hotels'});
     }
 
     async navigate() {
@@ -58,20 +61,11 @@ export class StaysPage {
         // 1. 打开 destination 下拉列表
         await this.destinationTrigger.click();
         // 2. 等待搜索框出现
-        await expect(this.destinationSearchInput).toBeVisible();
+        await this.destinationSearchInput.waitFor({ state: 'visible' });
         // 3. 输入国家
         await this.destinationSearchInput.fill(destination);
         // 4. 点击国家
         await this.destinationPanel.getByText(destination).first().click();
-        // 5. 验证
-        await expect(this.destinationTrigger).toContainText(destination);
-    }
-
-    /**
-     * 辅助方法：从 "Aug 12, 2026" 中提取出数字字符串 "12"
-     */
-    private getDayFromDateString(dateStr: string): string {
-        return dateStr.split(',')[0]?.trim().split(' ')[1] ?? '';
     }
 
     /**
@@ -81,8 +75,8 @@ export class StaysPage {
      */
     async selectBookDate(checkInDate: string, checkOutDate: string) {
         
-        const checkInDay = this.getDayFromDateString(checkInDate);
-        const checkOutDay = this.getDayFromDateString(checkOutDate);
+        const checkInDay = getDayFromDateString(checkInDate);
+        const checkOutDay = getDayFromDateString(checkOutDate);
         
         // 1. 点击 Check-in 输入框唤起日历面板
         await this.checkInInput.click();
@@ -115,17 +109,19 @@ export class StaysPage {
         // 1. 打开 nationality 下拉列表
         await this.nationalityTrigger.click();
         // 2. 等待搜索框出现
-        await expect(this.nationalitySearchInput).toBeVisible();
+        await this.nationalitySearchInput.waitFor({ state: 'visible' });
         // 3. 输入国家
         await this.nationalitySearchInput.fill(country);
         // 4. 点击国家
         await this.nationalityPanel.getByText(country, { exact: true }).click();
-        // 5. 验证
-        await expect(this.nationalityTrigger).toContainText(country);
     }
 
-    async clickSearch() {
+    async doSearch(destination: string, checkInDate: string, checkOutDate: string, nationality: string) {
+        this.selectDestination(destination);
+        this.selectBookDate(checkInDate, checkOutDate);
+        this.selectNationality(nationality);
 
+        await this.searchButton.click();
     }
 
     /*
