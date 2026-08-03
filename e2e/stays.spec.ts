@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { StaysPage } from '../pages/stays.page.js';
+import { SearchResultsPage } from '../pages/searchResults.page.js';
 import { bookStaysData } from '../data/stays.data.js';
 
 /**
@@ -17,10 +18,14 @@ import { bookStaysData } from '../data/stays.data.js';
  */
 test.describe('PHPTravel book hotel', () => {
 
-    let staysPage: StaysPage
+    let staysPage: StaysPage;
+    let searchResultPage: SearchResultsPage;
 
     test.beforeEach(async ({ page }) => {
+
+        // 初始化
         staysPage = new StaysPage(page);
+        searchResultPage = new SearchResultsPage(page);
 
         await staysPage.navigate();
         await staysPage.dismissDemoWarning();
@@ -75,10 +80,16 @@ test.describe('PHPTravel book hotel', () => {
      * 期望浏览器执行 HTML5 原生 Email 格式校验。
      */
     for (const stayInfo of bookStaysData) {
-        test(`3) Hotels in ${stayInfo.destination}`, async ({ page }) => {
+        test(`4) Hotels in ${stayInfo.destination}`, async ({ page }) => {
+            
             await staysPage.doSearch(stayInfo.destination, stayInfo.checkIn, stayInfo.checkOut, stayInfo.nationality);
             
-            await expect(page).toHaveURL(/)
+            await expect(page).toHaveURL(/\/stays\//);
+
+            await expect(searchResultPage.filterTitle).toBeVisible();
+
+
+
         });
     }
 });

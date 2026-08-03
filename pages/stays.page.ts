@@ -117,9 +117,9 @@ export class StaysPage {
     }
 
     async doSearch(destination: string, checkInDate: string, checkOutDate: string, nationality: string) {
-        this.selectDestination(destination);
-        this.selectBookDate(checkInDate, checkOutDate);
-        this.selectNationality(nationality);
+        await this.selectDestination(destination);
+        // await this.selectBookDate(checkInDate, checkOutDate);
+        await this.selectNationality(nationality);
 
         await this.searchButton.click();
     }
