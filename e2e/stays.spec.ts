@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { StaysPage } from '../pages/stays.page.js';
 import { SearchResultsPage } from '../pages/searchResults.page.js';
-import { bookStaysData } from '../data/stays.data.js';
+import { bookStaysData, type StayBookingData } from '../data/stays.data.js';
 
 /**
  * spec.ts - 负责"测试逻辑"，要 import page.ts, data.ts, expect
@@ -9,7 +9,7 @@ import { bookStaysData } from '../data/stays.data.js';
  *           await expect(page).toHaveURL(/dashboard/);
  *         - await staysPage.selectNationality('China');
  *           await expect(staysPage.nationalityTrigger).toContainText('China');    
- * page.ts - 负责"操作页面"，不要 import data.ts，不要 import expect
+ * page.ts - 负责"操作页面"，不要 import data.ts，不建议使用 expect
  *         - async login(...) { ... }
  *         - async selectNationality(...) { ... }
  *         - async selectDate(...) { ... }
@@ -54,16 +54,13 @@ test.describe('PHPTravel book hotel', () => {
      * 只是选择了日期中的“日”，比如12与15，这里要注意 checkIn的日日期要早于 checkOut的日期
      */
     test('2) set the checkin date and checkout date', async({}) => {
-        const testData = {
-            checkin: 'Aug 12, 2026',
-            checkout: 'Aug 15, 2026'
-        };
+        const checkInDate = 'Aug 12, 2026'
 
-        await staysPage.selectBookDate(testData.checkin, testData.checkout);
+        await staysPage.selectBookDate(checkInDate);
 
         // 验证
-        await expect(staysPage.checkInInput).toHaveValue(testData.checkin);
-        await expect(staysPage.checkOutInput).toHaveValue(testData.checkout);
+        await expect(staysPage.checkInInput).toHaveValue(checkInDate);
+        // 因为 checkOutDate是 checkInDate的后一天，难以验证。
     });
 
     /**
@@ -71,7 +68,7 @@ test.describe('PHPTravel book hotel', () => {
      * 则会是与 Test1 完全不同的逻辑。
      */
 
-    test('3) set destination and Nationality successfully', async({ page }) => {
+    test('3) set destination and Nationality successfully', async({ }) => {
         await staysPage.selectDestination('Dubai');
         await staysPage.selectNationality('China');
     });
@@ -80,15 +77,18 @@ test.describe('PHPTravel book hotel', () => {
      * 期望浏览器执行 HTML5 原生 Email 格式校验。
      */
     for (const stayInfo of bookStaysData) {
-        test(`4) Hotels in ${stayInfo.destination}`, async ({ page }) => {
+        test(`4) Search hotels in ${stayInfo.destination}`, async ({ page }) => {
             
-            await staysPage.doSearch(stayInfo.destination, stayInfo.checkIn, stayInfo.checkOut, stayInfo.nationality);
+            await staysPage.doSearch(stayInfo.destination, stayInfo.checkIn, stayInfo.nationality);
             
+            await searchResultPage.waitForLoaded();
+
             await expect(page).toHaveURL(/\/stays\//);
-
             await expect(searchResultPage.filterTitle).toBeVisible();
+            await expect(searchResultPage.staysFoundHead).toBeVisible();
 
-
+            // 验证第1个 hotel 的 location 信息在 destination 这个地方
+            await expect(searchResultPage.firstHotelLocationSpan).toContainText(stayInfo.destination);
 
         });
     }

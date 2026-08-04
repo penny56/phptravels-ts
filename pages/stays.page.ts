@@ -65,39 +65,29 @@ export class StaysPage {
         // 3. 输入国家
         await this.destinationSearchInput.fill(destination);
         // 4. 点击国家
-        await this.destinationPanel.getByText(destination).first().click();
+        await this.destinationPanel.getByText(destination, { exact: true }).first().click();
+        // 5. 确保消失，不会影响其它操作
+        await this.destinationPanel.waitFor({ state: 'hidden'});
     }
 
     /**
-     * 选择入住与离店日期
-     * @param checkinDate 入住日期文本，如 "Aug 15, 2026"
-     * @param checkoutDate 离店日期文本，如 "Aug 18, 2026"
+     * 选择入住日期（离店日期自动跟进为次日），并优雅收起日历
+     * @param checkInDate 入住日期文本，如 "Aug 20, 2026"
      */
-    async selectBookDate(checkInDate: string, checkOutDate: string) {
-        
+    async selectBookDate(checkInDate: string) {
         const checkInDay = getDayFromDateString(checkInDate);
-        const checkOutDay = getDayFromDateString(checkOutDate);
         
-        // 1. 点击 Check-in 输入框唤起日历面板
+        // 1. 点击 Check-in 输入框唤起日历
         await this.checkInInput.click();
 
-        // 【核心防御】定义一个只锁定当前“视觉可见”的日历表格容器
-        const activeTable = this.page.getByRole('table').filter({ visible: true });
+        // 2. 直接定位并点击入住日期（.first() 保证取到当前月份第一个匹配项）
+        await this.page.getByRole('table').getByText(checkInDay, { exact: true }).first().click();
 
-        // 2. 定位 check-in 并执行点击
-        const checkInCell = activeTable.getByText(checkInDay, { exact: true }).first();
-        await checkInCell.click();
+        // 3. 点击页面左上角空白处（Outside Click），强行触发日历面板失焦收起
+        await this.page.click('body', { position: { x: 0, y: 0 } });
 
-        // 此时点击完 Check-in，平台会自动将面板无缝切换为 Check-out 状态。
-
-        // 3. 等待 check-out 的数字准备就绪
-        const checkOutCell = activeTable.getByText(checkOutDay, { exact: true }).first();        
-
-        // 4. 确保 check-out 可见，并点击 check-out
-        await checkOutCell.waitFor({ state: 'visible' });
-
-        // 5. 使用 force: true 越过动画遮罩层，直接触发离店日期的点击事件
-        await checkOutCell.click({ force: true });
+        // 4. 确保日历表格彻底隐藏，把交互焦点干净地交给下一个步骤
+        await this.page.getByRole('table').first().waitFor({ state: 'hidden' });
     }
 
     /*
@@ -116,9 +106,9 @@ export class StaysPage {
         await this.nationalityPanel.getByText(country, { exact: true }).click();
     }
 
-    async doSearch(destination: string, checkInDate: string, checkOutDate: string, nationality: string) {
+    async doSearch(destination: string, checkInDate: string, nationality: string) {
         await this.selectDestination(destination);
-        // await this.selectBookDate(checkInDate, checkOutDate);
+        await this.selectBookDate(checkInDate);
         await this.selectNationality(nationality);
 
         await this.searchButton.click();
