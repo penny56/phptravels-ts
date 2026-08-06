@@ -114,14 +114,6 @@ export class StaysPage {
         await this.searchButton.click();
     }
 
-    /*
-    async bookStays(data: BookingData) {
-        await this.selectHotel(data.hotel);
-        await this.selectDate(data.checkIn, data.checkOut);
-        await this.selectGuests(data.guests);
-        await this.selectNationality(data.nationality);
+    
 
-        await this.clickSearch();
-    }
-        */
 }

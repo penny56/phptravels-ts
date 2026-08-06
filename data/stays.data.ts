@@ -21,3 +21,8 @@ export const bookStaysData: StayBookingData[] = [
         nationality: "Panama"
     }
 ];
+
+export const hotelNames = [
+    "Lotte New York Palace",
+    "Armani Hotel Dubai"
+]

@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import { StaysPage } from '../pages/stays.page.js';
 import { SearchResultsPage } from '../pages/searchResults.page.js';
 import { bookStaysData, type StayBookingData } from '../data/stays.data.js';
+import { hotelNames } from '../data/stays.data.js';
+import { HotelDetailsPage } from '../pages/hotelDetails.page.js';
 
 /**
  * spec.ts - 负责"测试逻辑"，要 import page.ts, data.ts, expect
@@ -92,4 +94,28 @@ test.describe('PHPTravel book hotel', () => {
 
         });
     }
+
+    test(`5) Go to hotel details page`, async ({ page }) => {
+        
+    });
+
+    for (const hotelName of hotelNames) {
+        test(`6) Direct navigate to "${hotelName}" details page`, async ({ page }) => {
+            
+            const hotelDetailsPage = new HotelDetailsPage(page);
+            
+            // 1. 在 destination 直接输入 hotel 名（而非地名）
+            await staysPage.selectDestination(hotelName);
+
+            // 2. 选择 nationality
+            await hotelDetailsPage.selectNationality('CN');
+
+            // 3. 显式等待加载完成
+            await hotelDetailsPage.waitForLoaded();
+
+            // 4. expect
+            await expect(hotelDetailsPage.hotelTitle).toContainText(hotelName);
+        });
+    }
+
 });
