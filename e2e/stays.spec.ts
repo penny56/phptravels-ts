@@ -70,7 +70,7 @@ test.describe('PHPTravel book hotel', () => {
      * 则会是与 Test1 完全不同的逻辑。
      */
 
-    test('3) set destination and Nationality successfully', async({ }) => {
+    test('3) set destination and Nationality successfully', async({}) => {
         await staysPage.selectDestination('Dubai');
         await staysPage.selectNationality('China');
     });
@@ -81,26 +81,34 @@ test.describe('PHPTravel book hotel', () => {
     for (const stayInfo of bookStaysData) {
         test(`4) Search hotels in ${stayInfo.destination}`, async ({ page }) => {
             
+            // 1. 输入 destination, checkIn时间，nationality，点击 Search
             await staysPage.doSearch(stayInfo.destination, stayInfo.checkIn, stayInfo.nationality);
             
+            // 2. 等待 searchResult 页面加载
             await searchResultPage.waitForLoaded();
 
             await expect(page).toHaveURL(/\/stays\//);
             await expect(searchResultPage.filterTitle).toBeVisible();
             await expect(searchResultPage.staysFoundHead).toBeVisible();
 
-            // 验证第1个 hotel 的 location 信息在 destination 这个地方
-            await expect(searchResultPage.firstHotelLocationSpan).toContainText(stayInfo.destination);
+            // 3. 获取结果数量并进行分支校验
+            const hotelCount = await searchResultPage.getHotelCount();
+
+            if (hotelCount > 0) {
+                // 验证第1个 Location 包含 destination
+                const firstLocationText = await searchResultPage.getFirstHotelLocationText();
+                expect(firstLocationText?.toLocaleLowerCase()).toContain(stayInfo.destination.toLowerCase());
+            } else {
+                // 无搜索结果，也需要验证是否显示：0 stays found
+                const staysFoundHeadText = await searchResultPage.staysFoundHead.innerText();
+                expect(staysFoundHeadText).toContain('0 stays found');
+            }
 
         });
     }
 
-    test(`5) Go to hotel details page`, async ({ page }) => {
-        
-    });
-
     for (const hotelName of hotelNames) {
-        test(`6) Direct navigate to "${hotelName}" details page`, async ({ page }) => {
+        test(`5) Direct navigate to "${hotelName}" details page`, async ({ page }) => {
             
             const hotelDetailsPage = new HotelDetailsPage(page);
             

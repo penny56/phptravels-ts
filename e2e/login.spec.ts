@@ -78,7 +78,7 @@ test.describe('PHPTravel login', () => {
      * 期望浏览器执行 HTML5 原生 Email 格式校验。
      */
     for (const tc of frontendValidationCases) {
-        test(tc.desc, async ({ page }) => {
+        test(` 5) email error: ${tc.desc}`, async ({ page }) => {
             const password = '12345'
 
             // 1. 使用 data.email 登录
