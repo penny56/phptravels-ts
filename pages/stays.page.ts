@@ -46,7 +46,7 @@ export class StaysPage {
     }
 
     async navigate() {
-        await this.page.goto('https://phptravels.net/stays')
+        await this.page.goto('https://phptravels.net/stays');
     }
 
     /**
