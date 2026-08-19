@@ -15,26 +15,40 @@ test.describe('PHPTravel book flight', () => {
     });
 
     test.afterEach(async ({ page }) => {
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(5000);
     });
 
-    test('1) Do a Round-Trip search flight', async({ page }) => {
-        // 1. 
+    test('1) Do a Round-Trip search flight', async({ }) => {
+
+        // 1. Set the flight type
         await flightsPage.selectType('Round Trip');
         await expect(flightsPage.departureDateInput).toBeVisible();
         await expect(flightsPage.returnDateInput).toBeVisible();
         
-        // 2. 
+        // 2. Set the flight class
         await flightsPage.selectClass('Business');
         await expect(flightsPage.classDropdownTrigger).toContainText('Business');
 
-        // 3. 
-        await flightsPage.selectDepartureAndArrival('Beijing, China', 'London, England, United Kingdom');
-        await flightsPage.selectDate('Aug 12, 2026')
+        // 3. Set the flight departure and arrival
+        const departurePort = 'Beijing Capital International Airport';
+        const departureIATA = 'PEK';
+        const arrivalPort = 'London Heathrow Airport';
+        const arrivalIATA = 'LHR'
+
+        await flightsPage.selectDepartureAndArrival(departurePort, arrivalPort);
+
+        await expect(flightsPage.departureTrigger).toContainText(departureIATA);
+        await expect(flightsPage.arrivalTrigger).toContainText(arrivalIATA);
+
+        // 4. Set the flight date
+        const departureDate = 'Aug 29, 2026'
+        await flightsPage.selectDate(departureDate);
+
+        await expect(flightsPage.departureDateInput).toHaveValue(departureDate);
     });
 
     for (const flight of flightData) {
-        test(`2) Search ${flight.tripType} flight from ${flight.departureCity} to ${flight.arrivalCity}`, async({ page }) => {
+        test(`2) Search ${flight.tripType} flight from ${flight.departurePort} to ${flight.arrivalPort}`, async({ page }) => {
             console.log('text');
         });
     }

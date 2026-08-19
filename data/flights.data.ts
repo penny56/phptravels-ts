@@ -4,8 +4,10 @@ export type FlightClass = 'Economy' | 'Economy Premium' | 'Business' | 'First Cl
 export interface FlightData {
     tripType: TripType;
     flightClass: FlightClass;
-    departureCity: string;
-    arrivalCity: string;
+    departurePort: string;
+    departureIATA: string;
+    arrivalPort: string;
+    arrivalIATA: string;
     departureDate: string;
 }
 
@@ -13,15 +15,19 @@ export const flightData: FlightData[] = [
     {
         tripType: "One Way",
         flightClass: "Economy",
-        departureCity: "Beijing, China",
-        arrivalCity: "London, England, United Kingdom",
+        departurePort: "Beijing Capital International Airport",
+        departureIATA: "PEK",
+        arrivalPort: "London Heathrow Airport",
+        arrivalIATA: "LHR",
         departureDate: "Sep 20, 2026"  
     },
     {
         tripType: "Round Trip",
         flightClass: "First Class",
-        departureCity: "New York, United States",
-        arrivalCity: "Newark, New Jersey, United States",
+        departurePort: "John F. Kennedy International Airport",
+        departureIATA: "JFK",
+        arrivalPort: "Atlantic City International Airport",
+        arrivalIATA: "ACY",
         departureDate: "Apr 30, 2026"  
     }
 ];

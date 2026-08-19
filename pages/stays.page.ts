@@ -81,7 +81,8 @@ export class StaysPage {
         await this.checkInInput.click();
 
         // 2. 直接定位并点击入住日期（.first() 保证取到当前月份第一个匹配项）
-        await this.page.getByRole('table').getByText(checkInDay, { exact: true }).first().click();
+        //    如果使用 .first() 有可能点到了“上个月”置灰禁用的日期，这里使用 .last() 来避免这个问题
+        await this.page.getByRole('table').getByText(checkInDay, { exact: true }).last().click();
 
         // 3. 点击页面左上角空白处（Outside Click），强行触发日历面板失焦收起
         await this.page.click('body', { position: { x: 0, y: 0 } });

@@ -166,7 +166,8 @@ export class FlightsPage {
         await this.departureDateInput.click();
 
         // 2. 选择 day
-        await this.page.getByRole('table').getByText(departureDay, { exact: true }).first().click();
+        //    如果使用 .first() 有可能点到了“上个月”置灰禁用的日期，这里使用 .last() 来避免这个问题
+        await this.page.getByRole('table').getByText(departureDay, { exact: true }).last().click();
 
         // 3. 无论 One Way 还是 Round Trip，都点击页面其它位置
         //    如果 Round Trip，此时 Return Date calendar 仍然打开；

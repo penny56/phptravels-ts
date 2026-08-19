@@ -11,58 +11,51 @@ export class SearchResultsPage {
 
     // searchResult页面中左侧的filter文字
     readonly filterTitle: Locator;
-    // searchResult页面中右侧的'stays found'文字
-    // 如果有8个hotel，则显示：8 stays found
-    // 如果没有任何 hotel，则显示：0 stays found
-    readonly staysFoundHead: Locator;
     
     // 搜索结束出现，之后会淡出
     readonly searchStatusBar: Locator;
 
+    // 1) 搜索中会出现 'Searching...'
+    readonly searchingSpan: Locator;
+
+    // 2) 搜索后会出现：
+    //    如果有8个hotel，则显示：8 stays found
+    //    如果没有任何 hotel，则显示：0 stays found
+    readonly staysFoundSpan: Locator;
+
     // 非骨架，定位到所有卡片
     readonly hotalCards: Locator;
+
+    // 如果没有搜索出任何一个 hotel，在结果 hotel cards 中会显示 "No Stays found"
+    readonly noStaysFound: Locator;
 
     constructor(page: Page) {
         this.page = page;
 
         this.filterTitle = page.getByRole('heading', { name: /Filters/i } );
 
-        // 这里要注意，有一个隐藏的“h3 → No Stays found”，所以定位要小心
-        this.staysFoundHead = page.locator('h2', { hasText: /stays? found/i });
-
         // 这个 Bar 在显示之后会淡出
         this.searchStatusBar = page.getByText('Search Complete!', { exact: false });
 
+        this.searchingSpan = page.getByRole('heading', {level: 2}).getByText('Searching...');
+        // 这里要注意，有一个隐藏的“h3 → No Stays found”，所以定位要小心
+        this.staysFoundSpan = page.getByRole('heading', {level: 2}).locator('span', { hasText: /stays? found/i });
+
         this.hotalCards = page.locator('div.hotel-card-animate');
 
+        this.noStaysFound = page.getByRole('heading', { level: 3, name: 'No Stays found' });
     }
 
     /**
      * 不需要 navigate() 这个方法，因为不会主动进这个页面，都是 search 之后进入
      */
 
-    async getStaysFoundCount(): Promise<number> {
-        const text = await this.staysFoundHead.innerText();
-
-        const match = text.match(/(\d+)\s+stays?\s+found/i);
-
-        if (!match) {
-            throw new Error(`Unexpected stays found text: "${text}"`);
-        }
-
-        return Number(match[1]);
-    }
-
     async waitForLoaded() {
         await this.filterTitle.waitFor({ state: 'visible'});
-        await this.staysFoundHead.waitFor({ state: 'visible'});
         await this.searchStatusBar.waitFor({ state: 'visible' });
 
-        const expectedHotelCount = await this.getStaysFoundCount();
-
-        if (expectedHotelCount > 0) {
-            await this.hotalCards.first().waitFor({ state: 'visible' });
-        }
+        await this.searchingSpan.waitFor({ state: 'hidden' });
+        await this.staysFoundSpan.waitFor({ state: 'visible' });
     }
 
     /**

@@ -27,7 +27,6 @@ test.describe('PHPTravel book hotel', () => {
 
         // 初始化
         staysPage = new StaysPage(page);
-        searchResultPage = new SearchResultsPage(page);
 
         await staysPage.navigate();
         await staysPage.dismissDemoWarning();
@@ -56,7 +55,7 @@ test.describe('PHPTravel book hotel', () => {
      * 只是选择了日期中的“日”，比如12与15，这里要注意 checkIn的日日期要早于 checkOut的日期
      */
     test('2) set the checkin date and checkout date', async({}) => {
-        const checkInDate = 'Aug 12, 2026'
+        const checkInDate = 'Aug 29, 2026'
 
         await staysPage.selectBookDate(checkInDate);
 
@@ -80,7 +79,9 @@ test.describe('PHPTravel book hotel', () => {
      */
     for (const stayInfo of bookStaysData) {
         test(`4) Search hotels in ${stayInfo.destination}`, async ({ page }) => {
-            
+            // 0. 只为这个 case 专门准备的，所以不需要放在 beforeEach() 里做初始化
+            searchResultPage = new SearchResultsPage(page);
+
             // 1. 输入 destination, checkIn时间，nationality，点击 Search
             await staysPage.doSearch(stayInfo.destination, stayInfo.checkIn, stayInfo.nationality);
             
@@ -89,19 +90,23 @@ test.describe('PHPTravel book hotel', () => {
 
             await expect(page).toHaveURL(/\/stays\//);
             await expect(searchResultPage.filterTitle).toBeVisible();
-            await expect(searchResultPage.staysFoundHead).toBeVisible();
+            await expect(searchResultPage.staysFoundSpan).toBeVisible();
 
-            // 3. 获取结果数量并进行分支校验
+            // 3. 获取 hotel 卡片的数量
             const hotelCount = await searchResultPage.getHotelCount();
 
+            // 4. 验证 hotel 卡片的数量与 搜索显示的 "x stays found" 是否相同
+            await expect(searchResultPage.staysFoundSpan).toContainText(`${hotelCount}`);
+            
+            // 5. 若搜索出 hotel，验证：验证 hotel card 的 Location 信息携带 destination 信息
+            //    若没有搜索出 hotel，验证 
             if (hotelCount > 0) {
                 // 验证第1个 Location 包含 destination
                 const firstLocationText = await searchResultPage.getFirstHotelLocationText();
                 expect(firstLocationText?.toLocaleLowerCase()).toContain(stayInfo.destination.toLowerCase());
             } else {
-                // 无搜索结果，也需要验证是否显示：0 stays found
-                const staysFoundHeadText = await searchResultPage.staysFoundHead.innerText();
-                expect(staysFoundHeadText).toContain('0 stays found');
+                // 无搜索结果，也需要验证是否显示：No stays found
+                expect(searchResultPage.noStaysFound).toBeVisible();
             }
 
         });
