@@ -6,6 +6,12 @@ export class StaysPage {
     readonly page: Page;
 
     // Destination
+    /**
+     * 复合交互组件：
+     * - destinationTrigger: 打开浮层
+     * - destinationSearchInput: 输入过滤词
+     * - destinationPanel: 定位并点击过滤后的候选结果
+     */
     readonly destinationTrigger: Locator;
     readonly destinationPanel: Locator;
     readonly destinationSearchInput: Locator;

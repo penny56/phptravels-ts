@@ -114,7 +114,7 @@ test.describe('PHPTravel book hotel', () => {
 
     for (const hotelName of hotelNames) {
         test(`5) Direct navigate to "${hotelName}" details page`, async ({ page }) => {
-            
+            // 0. 初始化
             const hotelDetailsPage = new HotelDetailsPage(page);
             
             // 1. 在 destination 直接输入 hotel 名（而非地名）

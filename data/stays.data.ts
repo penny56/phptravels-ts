@@ -25,4 +25,4 @@ export const bookStaysData: StayBookingData[] = [
 export const hotelNames = [
     "Lotte New York Palace",
     "Armani Hotel Dubai"
-]
+];
