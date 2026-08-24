@@ -6,7 +6,7 @@ export interface HotelCardSummary {
     rating: string;
 }
 
-export class SearchResultsPage {
+export class StaysSearchResultsPage {
     readonly page: Page;
 
     // searchResult页面中左侧的filter文字

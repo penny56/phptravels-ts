@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { StaysPage } from '../pages/stays.page.js';
-import { SearchResultsPage } from '../pages/staysSearchResults.page.js';
+import { StaysSearchResultsPage } from '../pages/staysSearchResults.page.js';
 import { bookStaysData } from '../data/stays.data.js';
 import { hotelNames } from '../data/stays.data.js';
 import { HotelDetailsPage } from '../pages/staysHotelDetails.page.js';
@@ -21,7 +21,7 @@ import { HotelDetailsPage } from '../pages/staysHotelDetails.page.js';
 test.describe('PHPTravel book hotel', () => {
 
     let staysPage: StaysPage;
-    let searchResultPage: SearchResultsPage;
+    let searchResultPage: StaysSearchResultsPage;
 
     test.beforeEach(async ({ page }) => {
 
@@ -80,7 +80,7 @@ test.describe('PHPTravel book hotel', () => {
     for (const stayInfo of bookStaysData) {
         test(`4) Search hotels in ${stayInfo.destination}`, async ({ page }) => {
             // 0. 只为这个 case 专门准备的，所以不需要放在 beforeEach() 里做初始化
-            searchResultPage = new SearchResultsPage(page);
+            searchResultPage = new StaysSearchResultsPage(page);
 
             // 1. 输入 destination, checkIn时间，nationality，点击 Search
             await staysPage.doSearch(stayInfo.destination, stayInfo.checkIn, stayInfo.nationality);
