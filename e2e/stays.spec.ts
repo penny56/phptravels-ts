@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { StaysPage } from '../pages/stays.page.js';
-import { SearchResultsPage } from '../pages/searchResults.page.js';
-import { bookStaysData, type StayBookingData } from '../data/stays.data.js';
+import { SearchResultsPage } from '../pages/staysSearchResults.page.js';
+import { bookStaysData } from '../data/stays.data.js';
 import { hotelNames } from '../data/stays.data.js';
-import { HotelDetailsPage } from '../pages/hotelDetails.page.js';
+import { HotelDetailsPage } from '../pages/staysHotelDetails.page.js';
 
 /**
  * spec.ts - 负责"测试逻辑"，要 import page.ts, data.ts, expect

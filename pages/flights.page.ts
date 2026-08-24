@@ -5,23 +5,6 @@ export class FlightsPage {
     readonly page: Page;
 
     // type
-    /**
-     * 定义一个父 container，其中包含3个buttons:
-     *  <button>
-            ...
-            <span>One Way</span>
-        </button>
-
-        <button>
-            ...
-            <span>Round Trip</span>
-        </button>
-
-        <button>
-            ...
-            <span>Multi-City</span>
-        </button>
-     */
     readonly tripTypeContainer: Locator;
 
     // class
@@ -95,21 +78,6 @@ export class FlightsPage {
         await this.acceptWarningButton.waitFor({ state: 'visible', timeout: 5000 });
         await this.acceptWarningButton.click();
     }
-
-    /**
-     * 选择舱位 (例如: 'Economy', 'Business', 'First Class', 'Economy Premium')
-
-    async selectFlightClass(className: string) {
-        // 1. 点击触发按钮展开下拉菜单
-        await this.classDropdownTrigger.click();
-
-        // 2. 等待下拉面板展开可见
-        await this.classDropdownPanel.waitFor({ state: 'visible' });
-
-        // 3. 根据传入的文本精确点击对应选项（如 'Business'）
-        await this.classDropdownPanel.getByText(className, { exact: true }).click();
-    }
-     */
 
     /**
      * 选择trip type
